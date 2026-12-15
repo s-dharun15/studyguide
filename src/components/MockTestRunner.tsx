@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Clock, CheckCircle2, XCircle, PlayCircle, RotateCcw } from 'lucide-react';
+import { Clock, CheckCircle2, XCircle, PlayCircle, RotateCcw, SkipForward } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { buildYouTubeSearchUrl } from '@/lib/tn-config';
 
@@ -92,7 +92,6 @@ export default function MockTestRunner({
           answers: selectedAnswers,
         });
 
-        // Strict 24-hour daily streak rule
         const todayStr = new Date().toISOString().split('T')[0];
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
@@ -139,6 +138,8 @@ export default function MockTestRunner({
       (acc, q, idx) => acc + (selectedAnswers[idx] === q.correct ? 1 : 0),
       0
     );
+    const skippedCount = selectedAnswers.filter((ans) => ans === null).length;
+    const wrongCount = questions.length - score - skippedCount;
     const percentage = Math.round((score / questions.length) * 100);
 
     return (
@@ -148,13 +149,19 @@ export default function MockTestRunner({
           <h3 className="text-2xl font-extrabold">
             {score} / {questions.length} ({percentage}%)
           </h3>
-          <p className="mt-1 text-sm text-indigo-100">
-            {percentage >= 80
-              ? 'Outstanding! You are exam-ready!'
-              : percentage >= 50
-              ? 'Good effort! Review the missed explanations below.'
-              : 'Keep practicing! Watch the YouTube links below to master weak spots.'}
-          </p>
+
+          <div className="mt-3 flex justify-center gap-3 text-xs font-bold">
+            <span className="rounded-lg bg-emerald-500/25 px-2.5 py-1">
+              ✅ Correct: {score}
+            </span>
+            <span className="rounded-lg bg-rose-500/25 px-2.5 py-1">
+              ❌ Wrong: {wrongCount}
+            </span>
+            <span className="rounded-lg bg-amber-500/25 px-2.5 py-1">
+              ⏭️ Skipped: {skippedCount}
+            </span>
+          </div>
+
           <button
             onClick={onExit}
             className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-indigo-600 shadow hover:bg-indigo-50"
@@ -166,11 +173,12 @@ export default function MockTestRunner({
 
         <div className="space-y-3">
           <h4 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-            Answer Review & Explanations
+            Answer Review &amp; Explanations
           </h4>
           {questions.map((q, idx) => {
             const userAns = selectedAnswers[idx];
             const isCorrect = userAns === q.correct;
+            const isSkipped = userAns === null;
             const ytUrl = buildYouTubeSearchUrl({
               studentClass,
               subjectName,
@@ -190,6 +198,10 @@ export default function MockTestRunner({
                   </p>
                   {isCorrect ? (
                     <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+                  ) : isSkipped ? (
+                    <span className="shrink-0 rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800">
+                      SKIPPED
+                    </span>
                   ) : (
                     <XCircle className="h-5 w-5 shrink-0 text-rose-500" />
                   )}
@@ -197,8 +209,16 @@ export default function MockTestRunner({
 
                 <p className="text-xs text-slate-600 dark:text-slate-400">
                   Your Answer:{' '}
-                  <span className={isCorrect ? 'font-bold text-emerald-600' : 'font-bold text-rose-600'}>
-                    {userAns !== null ? q.options[userAns] : 'Not answered'}
+                  <span
+                    className={
+                      isCorrect
+                        ? 'font-bold text-emerald-600'
+                        : isSkipped
+                        ? 'font-bold text-amber-600'
+                        : 'font-bold text-rose-600'
+                    }
+                  >
+                    {!isSkipped ? q.options[userAns] : 'Skipped (Not answered)'}
                   </span>
                 </p>
                 {!isCorrect && (
@@ -230,6 +250,7 @@ export default function MockTestRunner({
 
   const currentQ = questions[currentIdx];
   const optionLabels = ['A', 'B', 'C', 'D'];
+  const hasSelectedCurrent = selectedAnswers[currentIdx] !== null;
 
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -264,7 +285,7 @@ export default function MockTestRunner({
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
                   isSelected
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-white text-slate-600 shadow-sm dark:bg-slate-800 dark:text-slate-300'
+                                        : 'bg-white text-slate-600 shadow-sm dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 {optionLabels[idx]}
@@ -284,21 +305,35 @@ export default function MockTestRunner({
           Previous
         </button>
 
-        {currentIdx < questions.length - 1 ? (
-          <button
-            onClick={() => setCurrentIdx((i) => i + 1)}
-                        className="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-          >
-            Next Question
-          </button>
-        ) : (
-          <button
-            onClick={handleSubmit}
-            className="rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow hover:bg-emerald-700"
-          >
-            Submit Test 🏆
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {currentIdx < questions.length - 1 ? (
+            <>
+              {!hasSelectedCurrent && (
+                <button
+                  type="button"
+                  onClick={() => setCurrentIdx((i) => i + 1)}
+                  className="inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300"
+                >
+                  <SkipForward className="h-3.5 w-3.5" /> Skip
+                </button>
+              )}
+              <button
+                onClick={() => setCurrentIdx((i) => i + 1)}
+                disabled={!hasSelectedCurrent}
+                className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next Question
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={handleSubmit}
+              className="rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow hover:bg-emerald-700"
+            >
+              Submit Test 🏆
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

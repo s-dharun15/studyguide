@@ -29,6 +29,7 @@ export interface QuestionItem {
 function formatReadableText(raw: string) {
   return raw
     .replace(/^Class\s+\d+[^:\n]*:\s*/i, '')
+    .replace(/^(Exam\s*Answer|Answer|விடை|उत्तर)\s*(\([^)]*\))?\s*:\s*/i, '')
     .replace(/\$\$/g, '')
     .replace(/\$/g, '')
     .replace(/\\?text\{([^{}]+)\}/g, '$1')
@@ -52,7 +53,7 @@ function renderSpacedLines(text: string) {
   const lines = formatReadableText(text)
     .split('\n')
     .map((l) => l.trim())
-    .filter(Boolean);
+    .filter((l) => l && !/^(exam\s*answer|answer)\s*:?$/i.test(l));
 
   return (
     <div className="space-y-2.5">
@@ -298,13 +299,7 @@ export default function QuestionCard({
       </div>
 
       {showAnswer && (
-        <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/30">
-                      <div className="mb-2.5 text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
-            Exam Answer ({item.marks} Mark{item.marks > 1 ? 's' : ''})
-          </div>
-          {renderSpacedLines(item.answer)}
-                {showAnswer && (
-        <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/30">
+                <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/30">
           <div className="mb-2.5 text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">
             Exam Answer ({item.marks} Mark{item.marks > 1 ? 's' : ''})
           </div>
@@ -315,13 +310,10 @@ export default function QuestionCard({
         </div>
       )}
 
-        </div>
-      )}
-
       {showSimple && simpleText && (
         <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-900 dark:bg-amber-950/30">
           <div className="mb-2.5 text-xs font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">
-            💡 Simple Step-by-Step & Memory Tip
+            💡 Simple Step-by-Step &amp; Memory Tip
           </div>
           {renderSpacedLines(simpleText)}
         </div>

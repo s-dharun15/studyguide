@@ -3,19 +3,19 @@
 import { useState, useEffect } from 'react';
 
 export default function SplashScreen() {
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
-    // Play once per app launch so in-app navigation stays instant
     const alreadyShown = sessionStorage.getItem('sg_splash_shown');
-    if (alreadyShown) return;
+    if (alreadyShown) {
+      setVisible(false);
+      return;
+    }
 
     sessionStorage.setItem('sg_splash_shown', '1');
-    setVisible(true);
-
-    const fadeTimer = setTimeout(() => setFading(true), 850);
-    const hideTimer = setTimeout(() => setVisible(false), 1200);
+    const fadeTimer = setTimeout(() => setFading(true), 700);
+    const hideTimer = setTimeout(() => setVisible(false), 1000);
 
     return () => {
       clearTimeout(fadeTimer);
@@ -35,13 +35,13 @@ export default function SplashScreen() {
       <div className="fixed top-0 left-0 right-0 h-1 overflow-hidden bg-slate-800">
         <div
           className="h-full bg-gradient-to-r from-indigo-500 via-amber-400 to-indigo-500 transition-all duration-700 ease-out"
-          style={{ width: fading ? '100%' : '82%' }}
+          style={{ width: fading ? '100%' : '85%' }}
         />
       </div>
 
-      {/* Animated StudyGuide Emblem */}
+      {/* Seamless StudyGuide Emblem */}
       <div className="flex flex-col items-center">
-        <div className="flex h-24 w-24 animate-bounce items-center justify-center rounded-3xl bg-[#312e81] shadow-2xl shadow-indigo-500/30">
+        <div className="flex h-24 w-24 items-center justify-center rounded-3xl bg-[#312e81] shadow-2xl shadow-indigo-500/30 transition-transform duration-500 scale-105">
           <svg width="62" height="62" viewBox="0 0 64 64" fill="none">
             <path
               d="M32 4.5L34.6 12.6L42.7 15.2L34.6 17.8L32 25.9L29.4 17.8L21.3 15.2L29.4 12.6L32 4.5Z"

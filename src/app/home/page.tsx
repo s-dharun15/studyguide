@@ -25,9 +25,14 @@ export default async function HomePage() {
     redirect('/onboarding');
   }
 
+  if (profile.board === 'CBSE') {
+    redirect('/cbse/home');
+  }
+
   let subjectsQuery = supabase
     .from('subjects')
     .select('*')
+    .eq('board', 'TN')
     .eq('class', profile.class)
     .order('name');
 
@@ -42,6 +47,7 @@ export default async function HomePage() {
   const { data: questions } = await supabase
     .from('question_bank')
     .select('subject_code')
+    .eq('board', 'TN')
     .eq('class', profile.class)
     .eq('medium', profile.medium);
 
@@ -170,7 +176,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <BottomNav />
+      <BottomNav board="TN" />
     </div>
   );
 }

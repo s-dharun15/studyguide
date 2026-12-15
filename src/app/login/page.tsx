@@ -124,9 +124,23 @@ function LoginForm() {
       </Link>
 
       <div className="mb-6">
-        <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-600 text-base font-extrabold text-white">
-          SB
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#312e81] shadow-md">
+          <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+            <path
+              d="M32 4.5L34.6 12.6L42.7 15.2L34.6 17.8L32 25.9L29.4 17.8L21.3 15.2L29.4 12.6L32 4.5Z"
+              fill="#f59e0b"
+            />
+            <path
+              d="M10 31C10 29.3 11.4 28 13.1 28C19.5 28.4 25.6 30.6 30.5 34.2V55C25.5 51.6 19.4 49.6 13 49.2C11.3 49.1 10 47.7 10 46V31Z"
+              fill="#ffffff"
+            />
+            <path
+              d="M54 31C54 29.3 52.6 28 50.9 28C44.5 28.4 38.4 30.6 33.5 34.2V55C38.5 51.6 44.6 49.6 51 49.2C52.7 49.1 54 47.7 54 46V31Z"
+              fill="#e0e7ff"
+            />
+          </svg>
         </div>
+
         <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
           {isSignUp ? 'Create Student Account 🎒' : 'Welcome Back to StudyGuide 👋'}
         </h1>

@@ -47,22 +47,22 @@ export default function QuestionPaperModal({
       subjLower.includes('biology') ||
       subjLower.includes('computer'));
 
-  // Authentic Board Duration & Maximum Marks
+    // Exact Official Duration
   const officialDuration = isCbse
     ? '3.00 Hours'
     : studentClass >= 10
     ? '3.00 Hours'
     : '2.30 Hours';
 
+  // Exact Official Maximum Marks (100 Marks for TN State Board, 70 for +1/+2 Science)
   const officialMaxMarks = isCbse
     ? isScienceLabSubject
       ? '70'
       : '80'
     : studentClass >= 11 && isScienceLabSubject
     ? '70'
-    : studentClass >= 10
-    ? '100'
-    : '60';
+    : '100';
+
 
   // Authentic Section Labels & Mark Weights
   const sec1Title = isCbse

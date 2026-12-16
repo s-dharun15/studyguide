@@ -22,15 +22,17 @@ async function generateSmart(prompt: string, jsonMode = true) {
     'gemini-3.5-flash',
     'gemini-3.5-flash-lite',
   ];
+  
   let lastErr: unknown;
 
-  for (let i = 0; i < modelsToTry.length; i++) {
+    for (let i = 0; i < modelsToTry.length; i++) {
     try {
       const m = genAI.getGenerativeModel({
         model: modelsToTry[i],
-        ...(jsonMode
-          ? { generationConfig: { responseMimeType: 'application/json' } }
-          : {}),
+        generationConfig: {
+          maxOutputTokens: 8192,
+          ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
+        },
       });
       const res = await m.generateContent(prompt);
       return res.response.text();
@@ -39,6 +41,7 @@ async function generateSmart(prompt: string, jsonMode = true) {
       await new Promise((r) => setTimeout(r, 1200));
     }
   }
+
   throw lastErr;
 }
 
@@ -331,31 +334,63 @@ Keep it friendly, simple, and easy to memorize (max 120 words).`;
               .join('\n')}\n`
           : '';
 
-      const paperFocus =
-        paperType === 'repeated'
-          ? `Create an official-style ${boardLabel} MODEL QUESTION PAPER containing ONLY the MOST FREQUENTLY REPEATED exam questions for Class ${studentClass} ${subjectName} (${termLabel}).`
-          : `Create an official-style ${boardLabel} MODEL PRACTICE PAPER (${yearLabel} PATTERN) for Class ${studentClass} ${subjectName} (${termLabel}) covering completely fresh chapters.`;
+            const isScienceLabSubject =
+        Number(studentClass) >= 11 &&
+        ['physics', 'chemistry', 'biology', 'cs'].includes(subjectCode);
+
+      const paperDuration = isCbse
+        ? '3.00 Hours'
+        : Number(studentClass) >= 10
+        ? '3.00 Hours'
+        : '2.30 Hours';
+
+      const paperMaxMarks = isCbse
+        ? isScienceLabSubject
+          ? '70'
+          : '80'
+        : Number(studentClass) >= 11 && isScienceLabSubject
+        ? '70'
+        : '100';
+
+      const paperFocus = isCbse
+        ? `Create a full ${paperMaxMarks}-mark CBSE (NCERT) ${
+            paperType === 'repeated' ? 'MOST REPEATED QUESTIONS MODEL PAPER' : `${yearLabel} PATTERN SAMPLE PAPER`
+          } strictly aligned to NCERT textbooks for Class ${studentClass} ${subjectName} (${termLabel}).`
+        : `Create a full ${paperMaxMarks}-mark Tamil Nadu State Board (Samacheer Kalvi) ${
+            paperType === 'repeated' ? 'MOST REPEATED QUESTIONS MODEL PAPER' : `${yearLabel} PATTERN QUESTION PAPER`
+          } strictly aligned to Samacheer Kalvi book-back & creative exercises for Class ${studentClass} ${subjectName} (${termLabel}).`;
+
+      const structureRules = isCbse
+        ? `- Follow the EXACT CBSE NCERT ${paperMaxMarks}-Mark Blueprint:
+  * "part1" (Section A): Exactly 20 1-mark MCQs (include 2 Assertion-Reason MCQs). Each item has "q" and "options" (4 choices).
+  * "part2" (Section B): Exactly 5 2-mark Very Short Answer questions. Question text ONLY.
+  * "part3" (Section C & D): Exactly 10 questions — first 6 are 3-mark Short Answer questions, followed by 4 5-mark Long Answer questions with "(OR)" internal choice. Question text ONLY.
+  * "part4" (Section E): Exactly 3 4-mark Case-Based / Source-Based passage questions with sub-questions (i), (ii), (iii). Question text ONLY.`
+        : `- Follow the EXACT Tamil Nadu Samacheer Kalvi ${paperMaxMarks}-Mark Blueprint:
+  * "part1" (Part I): Exactly 14 1-mark MCQs from Samacheer Kalvi exercises. Each item has "q" and "options" (4 choices).
+  * "part2" (Part II): Exactly 10 2-mark Short Answer questions. Question text ONLY.
+  * "part3" (Part III): Exactly 10 5-mark Detailed Answer questions, each with "(a) ...\\n(OR)\\n(b) ..." internal choice. Question text ONLY.
+  * "part4" (Part IV): Exactly 2 8-mark questions with "(a) ...\\n(OR)\\n(b) ..." internal choice (for Maths: Q35 Practical Geometry and Q36 Graph; for Social: Map/Essay; for Science/Languages: Long Essay/Diagram). Question text ONLY.`;
 
       const prompt = `${paperFocus}
 
 ${langInstruction}
 ${noRepeatClause}
 CRITICAL REAL EXAM PAPER RULES:
-- This is a REAL QUESTION PAPER — DO NOT include ANY answers or explanations!
-- NEVER use LaTeX syntax like $, $$, \\frac, \\sqrt, or ^. Use clean symbols like x², √25, π, θ, °, ×, ÷.
-- Part I: 8 objective 1-mark MCQs. Each item must have "q" and "options" (4 short choices).
-- Part II: 5 short 2-mark questions (Answer any 4). Question text ONLY.
-- Part III: 4 detailed 5-mark questions (Answer any 3). Question text ONLY.
+- This is a REAL QUESTION PAPER — DO NOT include ANY answers, solutions, or hints!
+- NEVER use LaTeX syntax like $, $$, \\frac, \\sqrt, or ^. Use clean symbols like x², √25, π, θ, °, ×, ÷, 5 cm.
+${structureRules}
 
 Return ONLY valid JSON:
 {
   "headerTitle": "${officialHeader}",
   "subTitle": "${subTitle}",
-  "duration": "2.30 Hours",
-  "maxMarks": "60",
+  "duration": "${paperDuration}",
+  "maxMarks": "${paperMaxMarks}",
   "part1": [{"q": "1. Question text?", "options": ["Option A", "Option B", "Option C", "Option D"]}],
-  "part2": ["9. Two-mark question text?"],
-  "part3": ["14. Five-mark question text?"]
+  "part2": ["15. Two-mark question text?"],
+  "part3": ["25. (a) Five-mark question A?\\n(OR)\\n(b) Five-mark question B?"],
+  "part4": ["35. (a) Eight-mark / Case-based question A?\\n(OR)\\n(b) Eight-mark / Case-based question B?"]
 }`;
 
       try {
@@ -378,14 +413,13 @@ Return ONLY valid JSON:
 
         return NextResponse.json({ paper: paperData, cached: false });
       } catch {
-        // Fallback when Gemini has a temporary 503 spike: assemble paper from cached question_bank rows!
         const { data: bankRows } = await supabase
           .from('question_bank')
           .select('marks, question')
           .eq('board', board)
           .eq('class', Number(studentClass))
           .eq('subject_code', subjectCode)
-          .limit(20);
+          .limit(30);
 
         const q1 = (bankRows || []).filter((r) => r.marks === 1);
         const q2 = (bankRows || []).filter((r) => r.marks === 2);
@@ -394,23 +428,29 @@ Return ONLY valid JSON:
         const fallbackPaper = {
           headerTitle: officialHeader,
           subTitle,
-          duration: '2.30 Hours',
-          maxMarks: '60',
-          part1: (q1.length > 0 ? q1 : bankRows || []).slice(0, 5).map((r, i) => ({
+          duration: paperDuration,
+          maxMarks: paperMaxMarks,
+          part1: (q1.length > 0 ? q1 : bankRows || []).slice(0, isCbse ? 20 : 14).map((r, i) => ({
             q: `${i + 1}. ${r.question}`,
-            options: ['True / Statement A', 'Statement B', 'Both A & B', 'None of these'],
+            options: ['Option A', 'Option B', 'Option C', 'Option D'],
           })),
           part2: (q2.length > 0 ? q2 : bankRows || [])
-            .slice(0, 5)
-            .map((r, i) => `${i + 6}. ${r.question}`),
+            .slice(0, isCbse ? 5 : 10)
+            .map((r, i) => `${i + (isCbse ? 21 : 15)}. ${r.question}`),
           part3: (q5.length > 0 ? q5 : bankRows || [])
-            .slice(0, 4)
-            .map((r, i) => `${i + 11}. ${r.question}`),
+            .slice(0, 10)
+            .map((r, i) => `${i + (isCbse ? 26 : 25)}. ${r.question}`),
+          part4: (q5.length > 0 ? q5 : bankRows || [])
+            .slice(0, isCbse ? 3 : 2)
+            .map((r, i) => `${i + (isCbse ? 36 : 35)}. ${r.question}`),
         };
 
         return NextResponse.json({ paper: fallbackPaper, fallback: true });
       }
     }
+
+    
+  
 
 
     return NextResponse.json({ error: 'Invalid action' }, { status: 400 });

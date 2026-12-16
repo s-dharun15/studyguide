@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudyGuide — TN State Board & CBSE Study Companion 📚✨
 
-## Getting Started
+A full-stack exam-prep web app for **Class 6–12 TN State Board and CBSE students** — PYQ-style important questions, exam-ready answers, AI step-by-step explanations, timed MCQ mock tests, flashcards, and progress tracking.
 
-First, run the development server:
+🔗 **Live Demo:** [studyguide-five-tau.vercel.app](https://studyguide-five-tau.vercel.app)
+
+---
+
+## ✨ Features
+
+- **Class 6–12 · TN State Board + CBSE** — multi-board support with English & Tamil medium
+- **Exam-term study hub** — 1st Midterm → Quarterly → 2nd Midterm → Half Yearly → 3rd Midterm → Annual
+- **Important Questions (1m / 2m / 5m)** — PYQ-style with exam-ready point-wise answers
+- **AI Step-by-Step & Memory Tips** — friendly explanations + memory tricks for each question
+- **Papers & Books** — model paper + year-wise past paper downloads
+- **Timed MCQ Mock Tests** — 10/20/30 questions with scorecard + answer review
+- **Quick Revise Flashcards** — flip-card revision with 5-minute mode
+- **Progress Dashboard** — average score, AI focus tips, score-trend chart, saved bookmarks
+- **Bilingual support** — Tamil & English content
+- **Dark mode** — clean mobile-first UI
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework:** Next.js (App Router) + React + TypeScript
+- **Styling:** Tailwind CSS
+- **Backend / Auth / DB:** Supabase (PostgreSQL)
+- **AI:** Gemini API (server-side route)
+- **Charts:** Recharts
+- **Deployment:** Vercel
+
+---
+
+## 📸 Screenshots
+
+*(Add 3–4 screenshots here — Home, Important Questions, Mock Test, Progress)*
+
+---
+
+## 🚀 Run Locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
